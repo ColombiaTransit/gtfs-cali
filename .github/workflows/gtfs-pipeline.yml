@@ -86,19 +86,33 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Resolve gtfs-validator-cli download URL
-        id: resolve_validator
-        run: |
-          if [ "${GTFS_VALIDATOR_VERSION}" = "latest" ]; then
-            URL=$(curl -sSL https://api.github.com/repos/MobilityData/gtfs-validator/releases/latest \
-              | python3 -c "import sys,json; d=json.load(sys.stdin); print(next(a['browser_download_url'] for a in d['assets'] if a['name'].endswith('cli.jar')))")
-          else
-            URL="https://github.com/MobilityData/gtfs-validator/releases/download/${GTFS_VALIDATOR_VERSION}/gtfs-validator-cli.jar"
-          fi
-          echo "url=${URL}" >> "$GITHUB_OUTPUT"
-
+      # Authenticated on purpose: anonymous GitHub API calls share a rate limit
+      # with every other job on the runner's IP address and fail at random.
       - name: Download gtfs-validator-cli.jar
-        run: curl -L -o gtfs-validator-cli.jar "${{ steps.resolve_validator.outputs.url }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=""
+          if [ "$GTFS_VALIDATOR_VERSION" != "latest" ]; then
+            TAG="$GTFS_VALIDATOR_VERSION"
+          fi
+
+          for attempt in 1 2 3; do
+            if gh release download ${TAG:+"$TAG"} \
+              --repo MobilityData/gtfs-validator \
+              --pattern '*-cli.jar' \
+              --output gtfs-validator-cli.jar \
+              --clobber; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              echo "::error::Could not download gtfs-validator ($GTFS_VALIDATOR_VERSION)"
+              exit 1
+            fi
+            sleep $((attempt * 20))
+          done
+
+          ls -lh gtfs-validator-cli.jar
 
       - name: Run MobilityData gtfs-validator (canonical)
         run: |
