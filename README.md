@@ -523,3 +523,8 @@ waiting on the Java-based canonical run.
 - Feed vigencia (validity): 2026
 - The publisher explicitly states data must be valid ≥7 days, ideally
   covering ≥30 days of service — `fix.py`/`validate.py` check this.
+
+## Real-time
+
+Metrocali publishes no GTFS Realtime. Research on the Buscarutas API (bus
+positions, arrivals): [docs/realtime.md](docs/realtime.md).
