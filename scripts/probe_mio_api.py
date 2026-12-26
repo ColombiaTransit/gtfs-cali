@@ -128,24 +128,37 @@ def main():
             for p in pids[:2]:
                 get(f"buses_proximos_a_llegar.php?parada={p}")
 
-    # refresh rate: poll the whole fleet list
-    print("\n### POLL buses_en_servicio.php every 10 s, 6 times")
-    prev = None
-    for i in range(6):
-        req = urllib.request.Request(API + "buses_en_servicio.php", headers=HEADERS)
+    # one call for the whole city? (size of a full predictions snapshot)
+    for radius in (3000, 30000):
+        url = f"{API}paradas_con_buses_proximos_a_llegar.php?latitud=3.42&longitud=-76.52&radio={radius}"
+        t = time.time()
         try:
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=60) as r:
                 body = r.read()
             data = json.loads(body)
+            n = sum(len(x.get("buses", [])) for x in data)
+            veh = {b.get("vehiculoId") for x in data for b in x.get("buses", [])}
+            print(f"\n### radius {radius}: {len(body)}B in {int((time.time()-t)*1000)}ms, {len(data)} stops, {n} predictions, {len(veh)} vehiculoIds, per-stop max {max((len(x.get('buses', [])) for x in data), default=0)}")
+        except Exception as e:  # noqa: BLE001
+            print(f"\n### radius {radius}: error {e}")
+        time.sleep(2)
+
+    # refresh rate: positions of one line
+    print("\n### POLL buses.php?linea=E21 every 5 s, 8 times")
+    prev = {}
+    for i in range(8):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(API + "buses.php?linea=E21", headers=HEADERS), timeout=30) as r:
+                data = json.loads(r.read())
         except Exception as e:  # noqa: BLE001
             print("   error", e)
-            time.sleep(10)
+            time.sleep(5)
             continue
-        cur = {json.dumps(first(x, "numeroBus", "bus", "id")): json.dumps(x, sort_keys=True) for x in data if isinstance(x, dict)}
-        changed = sum(1 for k, v in cur.items() if prev and prev.get(k) != v)
-        print(f"    t={i*10:>3}s {len(body)}B {len(data)} vehicles, changed since last: {changed if prev else '-'}")
+        cur = {x["numeroBus"]: (x["latitud"], x["longitud"]) for x in data}
+        moved = sum(1 for k, v in cur.items() if k in prev and prev[k] != v)
+        print(f"    t={i*5:>3}s {len(cur)} buses, moved since last: {moved if prev else '-'}")
         prev = cur
-        time.sleep(10)
+        time.sleep(5)
 
 
 if __name__ == "__main__":
