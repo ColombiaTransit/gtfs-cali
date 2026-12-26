@@ -17,4 +17,5 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: python scripts/probe_mio_realtime.py
+      - run: python scripts/probe_mio_realtime.py > /dev/null
+      - run: python scripts/probe_mio_api.py
