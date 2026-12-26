@@ -18,7 +18,3 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/probe_mio_realtime.py
-      - uses: actions/upload-artifact@v5
-        with:
-          name: mio-realtime-probe
-          path: probe/

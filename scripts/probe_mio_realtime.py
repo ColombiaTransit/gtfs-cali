@@ -1,38 +1,34 @@
 """Look for the realtime sources behind MIO's public web apps (research only).
 
-Fetches the public pages of the MIO real-time apps, downloads the JavaScript
-they load, lists the URLs and API paths found in them, and tries plain GET
-requests (no credentials, one request each) on the API-looking ones.
-Writes probe/ (pages, scripts, report.json) for the artifact.
+Fetches the public pages of the MIO real-time web apps (Busca Rutas and
+ParadaMIO on servicios.siur.com.co), downloads the JavaScript they load and
+prints the network calls in it (fetch/XHR/WebSocket/EventSource and URL-like
+strings, with context), so the endpoints can be read from the run log. Then
+tries plain GET requests (no credentials, one each) on the API-looking URLs.
 
     python scripts/probe_mio_realtime.py
 """
 
-import json
 import re
 import time
 import urllib.parse
 import urllib.request
-from pathlib import Path
 
 PAGES = [
     "https://servicios.siur.com.co/buscarutas/",
-    "https://www.mio.com.co/",
-    "https://metrocali.gov.co/",
+    "https://servicios.siur.com.co/ParadaMIO/planea/",
+    "https://servicios.siur.com.co/",
 ]
 UA = "Mozilla/5.0 (ColombiaTransit research; +https://github.com/ColombiaTransit/gtfs-cali)"
-OUT = Path("probe")
-URL_RE = re.compile(r"""(?:https?:)?//[A-Za-z0-9.\-]+(?::\d+)?(?:/[^\s"'`<>)\\]*)?""")
-PATH_RE = re.compile(r"""["'`](/(?:api|rest|ws|services?|rt|gtfs|buses?|rutas?|paradas?|vehicles?|positions?|tracking|realtime|tiempo)[^\s"'`<>]*)["'`]""", re.I)
-SKIP = re.compile(r"(google-analytics|googletagmanager|gstatic|fonts\.|w3\.org|schema\.org|facebook|twitter|cdnjs|jsdelivr|unpkg|openstreetmap\.org/copyright|leafletjs|mapbox\.com/about)", re.I)
+CALL_RE = re.compile(r"(fetch\(|XMLHttpRequest|new WebSocket|EventSource|\.ajax\(|axios|\$\.get|\$\.post|baseURL|apiUrl|API_URL|/api/|wss?://|\.pb\b|gtfs|signalr|socket\.io|mqtt)", re.I)
+STR_RE = re.compile(r"""["'`]((?:https?:|wss?:)?//[^"'`\s]+|/[A-Za-z0-9_\-./]*(?:api|rest|ws|gtfs|bus|ruta|parada|vehic|posic|track|tiempo|real|stop|route|arriv|predic)[A-Za-z0-9_\-./?=&{}$]*)["'`]""", re.I)
 
 
-def get(url, binary=False):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*", "Referer": PAGES[0]})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
-            body = r.read()
-            return r.status, dict(r.headers), body
+            return r.status, dict(r.headers), r.read()
     except urllib.error.HTTPError as e:
         return e.code, dict(e.headers or {}), e.read() or b""
     except Exception as e:  # noqa: BLE001
@@ -40,56 +36,60 @@ def get(url, binary=False):
 
 
 def main():
-    OUT.mkdir(exist_ok=True)
-    report = {"checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "pages": {}, "scripts": {}, "probes": {}}
-    found_urls, found_paths = set(), set()
+    strings, seen_js = set(), set()
     for page in PAGES:
         st, hd, body = get(page)
         text = body.decode("utf-8", "replace")
-        name = re.sub(r"[^A-Za-z0-9]+", "_", page)[:80]
-        (OUT / f"page_{name}.html").write_text(text)
-        report["pages"][page] = {"status": st, "bytes": len(body), "server": hd.get("Server") or hd.get("server"), "content_type": hd.get("Content-Type")}
-        print(f"PAGE {st} {len(body):>8} {page}")
-        scripts = re.findall(r"""<script[^>]+src=["']([^"']+)["']""", text, re.I)
-        for src in scripts:
+        print(f"\n===== PAGE {st} {len(body)} bytes {page}")
+        print(text[:2500])
+        srcs = re.findall(r"""<script[^>]*src=["']([^"']+)["']""", text, re.I)
+        srcs += re.findall(r"""<link[^>]+rel=["']modulepreload["'][^>]+href=["']([^"']+)["']""", text, re.I)
+        for src in srcs:
             js = urllib.parse.urljoin(page, src)
-            if js in report["scripts"]:
+            if js in seen_js or "googletagmanager" in js:
                 continue
+            seen_js.add(js)
             st2, _, jb = get(js)
-            report["scripts"][js] = {"status": st2, "bytes": len(jb)}
-            (OUT / ("js_" + re.sub(r"[^A-Za-z0-9.]+", "_", js)[-120:])).write_bytes(jb)
             jt = jb.decode("utf-8", "replace")
-            for m in URL_RE.findall(jt):
-                found_urls.add(m)
-            for m in PATH_RE.findall(jt):
-                found_paths.add(urllib.parse.urljoin(page, m))
-        for m in URL_RE.findall(text):
-            found_urls.add(m)
-        for m in PATH_RE.findall(text):
-            found_paths.add(urllib.parse.urljoin(page, m))
+            print(f"\n----- SCRIPT {st2} {len(jb)} bytes {js}")
+            n = 0
+            for m in CALL_RE.finditer(jt):
+                a, b = max(0, m.start() - 160), min(len(jt), m.end() + 220)
+                print("  ...", jt[a:b].replace("\n", " "), "...")
+                n += 1
+                if n >= 60:
+                    print("  (more calls not shown)")
+                    break
+            for s in STR_RE.findall(jt):
+                strings.add(urllib.parse.urljoin(page, s) if s.startswith("/") else s)
+            # imported chunks
+            for chunk in re.findall(r"""["'](\.{0,2}/?assets/[^"']+\.js)["']""", jt):
+                cj = urllib.parse.urljoin(js, chunk)
+                if cj not in seen_js:
+                    seen_js.add(cj)
+                    st3, _, cb = get(cj)
+                    ct = cb.decode("utf-8", "replace")
+                    print(f"\n----- CHUNK {st3} {len(cb)} bytes {cj}")
+                    for m in list(CALL_RE.finditer(ct))[:40]:
+                        a, b = max(0, m.start() - 160), min(len(ct), m.end() + 220)
+                        print("  ...", ct[a:b].replace("\n", " "), "...")
+                    for s in STR_RE.findall(ct):
+                        strings.add(urllib.parse.urljoin(cj, s) if s.startswith("/") else s)
 
-    urls = sorted(u if u.startswith("http") else "https:" + u for u in found_urls if not SKIP.search(u))
-    report["urls_found"] = urls
-    report["paths_found"] = sorted(found_paths)
-    print("\nURLS FOUND:")
-    for u in urls:
-        print("  ", u[:200])
-    print("\nAPI-LIKE PATHS:")
-    for p in sorted(found_paths):
-        print("  ", p[:200])
+    print("\n===== URL-LIKE STRINGS")
+    for s in sorted(strings):
+        print("  ", s[:220])
 
-    candidates = [u for u in urls + sorted(found_paths)
-                  if re.search(r"(api|rest|service|gtfs|\.pb|tiempo|real|bus|ruta|parada|vehicul|position|ws)", u, re.I)
-                  and "{" not in u and "$" not in u][:40]
-    print("\nPROBES (GET, no credentials):")
-    for u in candidates:
-        st, hd, body = get(u)
-        ct = hd.get("Content-Type") or hd.get("content-type")
-        report["probes"][u] = {"status": st, "bytes": len(body), "content_type": ct,
-                               "start": body[:300].decode("utf-8", "replace")}
-        print(f"  {st} {len(body):>8} {str(ct)[:30]:30} {u[:150]}")
+    print("\n===== PROBES (GET, no credentials)")
+    for s in sorted(strings):
+        if not s.startswith("http") or "{" in s or "$" in s or re.search(r"\.(png|jpg|svg|css|woff2?)$", s):
+            continue
+        if not re.search(r"(api|rest|ws|gtfs|bus|ruta|parada|vehic|posic|track|tiempo|real|stop|route|arriv|predic)", s, re.I):
+            continue
+        st, hd, body = get(s)
+        print(f"  {st} {len(body):>8} {str(hd.get('Content-Type'))[:35]:35} {s[:160]}")
+        print("      ", body[:400].decode("utf-8", "replace").replace("\n", " "))
         time.sleep(1)
-    (OUT / "report.json").write_text(json.dumps(report, indent=1, ensure_ascii=False))
 
 
 if __name__ == "__main__":
