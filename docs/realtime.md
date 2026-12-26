@@ -42,8 +42,9 @@ The app (`buscarutas/dist/js/app.min.js?v=17`) calls relative paths under
   17–20 stops whatever the radius (500 m, 3 km and 30 km give the same), so a
   full city snapshot would need one call per stop (~2,100): not practical.
   Predictions are useful per stop, not as a full TripUpdates feed.
-- From the Netherlands: not tested yet (TransMilenio blocks Europe; this one
-  may not).
+- **Reachable from the Netherlands** (checked 26 December 2026 from our
+  server): a converter can run on our own server, no relay needed (unlike
+  TransMilenio).
 
 ## Ids versus our GTFS
 
@@ -78,7 +79,5 @@ and `probe_mio_api.py`, start by hand).
 2. **Route names.** Our GTFS (from Metrocali's ArcGIS) has base routes; the
    service runs variants. Check whether the variants should become separate
    routes, or map variant → base route.
-3. **Reachability from our server (Netherlands)**: open
-   `https://servicios.siur.com.co/buscarutas/api/lineas_en_servicio.php` there.
-4. Find out what `vehiculoId`, `tarea` and `viaje` mean, and whether they link
+3. Find out what `vehiculoId`, `tarea` and `viaje` mean, and whether they link
    positions to predictions.
