@@ -1,0 +1,24 @@
+name: Probe MIO realtime sources (research)
+
+# Research only (see docs/realtime.md): fetches the public MIO real-time web
+# apps from GitHub (US), lists the endpoints their scripts use and tries plain
+# GET requests without credentials.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python scripts/probe_mio_realtime.py
+      - uses: actions/upload-artifact@v5
+        with:
+          name: mio-realtime-probe
+          path: probe/
