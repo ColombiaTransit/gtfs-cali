@@ -1,0 +1,231 @@
+{
+  "E21": {
+    "api_stop_ids": 40,
+    "in_static_stop_inventory": 40,
+    "on_static_route": 38,
+    "static_route_stop_union": 40
+  },
+  "added_since_snapshot": [],
+  "catalog_crosswalk": {
+    "A01A": "3011",
+    "A02": "302",
+    "A03": "303",
+    "A04": "304",
+    "A05": "305",
+    "A06": "306",
+    "A11": "311",
+    "A11B": "3112",
+    "A12A": "3121",
+    "A12B": "3122",
+    "A12C": "3123",
+    "A12D": "3124",
+    "A13A": "3131",
+    "A13C": "3133",
+    "A13D": "3134",
+    "A14A": "3141",
+    "A14B": "3142",
+    "A17B": "3172",
+    "A17C": "3173",
+    "A17D": "3174",
+    "A17E": "3175",
+    "A17F": "3176",
+    "A18": "318",
+    "A19A": "3191",
+    "A19B": "3192",
+    "A21": "321",
+    "A22": "322",
+    "A23": "323",
+    "A32": "332",
+    "A33": "333",
+    "A35A": "3351",
+    "A36": "336",
+    "A37A": "3371",
+    "A37B": "3372",
+    "A41A": "3411",
+    "A42B": "3422",
+    "A44A": "3441",
+    "A44B": "3442",
+    "A46": "346",
+    "A47": "347",
+    "A52": "352",
+    "A54": "354",
+    "A55": "355",
+    "A56": "356",
+    "A57": "357",
+    "A61": "361",
+    "A62": "362",
+    "A63": "363",
+    "A64": "364",
+    "A70": "370",
+    "A71": "371",
+    "A72A": "3721",
+    "A72B": "3722",
+    "A75": "375",
+    "A78A": "3781",
+    "A81": "381",
+    "A82": "382",
+    "A83": "383",
+    "E21": "421",
+    "E27": "427",
+    "E37": "437",
+    "E51": "451",
+    "P14A": "2141",
+    "P21A": "2211",
+    "P21C": "2213",
+    "P21E": "2215",
+    "P24B": "2242",
+    "P27D": "2274",
+    "P30A": "2301",
+    "P32": "232",
+    "P40A": "2401",
+    "P40B": "2402",
+    "P42": "242",
+    "P47A": "2471",
+    "P47B": "2472",
+    "P51C": "2513",
+    "P52D": "2524",
+    "P60B": "2602",
+    "P62A": "2621",
+    "P62D": "2624",
+    "P75": "275",
+    "P82": "282",
+    "T12": "112",
+    "T15": "115",
+    "T31": "131",
+    "T40": "140",
+    "T47": "147",
+    "T50": "150",
+    "T52": "152",
+    "T57": "157",
+    "T62": "162"
+  },
+  "catalog_rows": 116,
+  "catalog_unique_codes": 91,
+  "catalog_unmatched": [],
+  "historic_visible_unmatched_codes": [
+    "A01A",
+    "A12A",
+    "A12B",
+    "A12D",
+    "A13A",
+    "A13C",
+    "A13D",
+    "A14B",
+    "A17B",
+    "A17D",
+    "A17E",
+    "A17F",
+    "A18",
+    "A19A",
+    "A19B",
+    "A32",
+    "A33",
+    "A35A",
+    "A37A",
+    "A37B",
+    "A41A",
+    "A42B",
+    "A44A",
+    "A44B",
+    "A47",
+    "A56",
+    "A61",
+    "A62",
+    "A70",
+    "A72A",
+    "A78A",
+    "A82",
+    "E21",
+    "E27",
+    "E37",
+    "E51",
+    "P14A",
+    "P21A",
+    "P21C",
+    "P21E"
+  ],
+  "historic_visible_unmatched_now_resolved": 40,
+  "historical_trip_candidate_diagnostic": {
+    "active_services": [
+      "8099042"
+    ],
+    "groups": {
+      "E21": {
+        "candidate_count_ranges": {
+          "platform": [
+            0,
+            0
+          ],
+          "platform_in_window": [
+            0,
+            0
+          ],
+          "station": [
+            153,
+            154
+          ],
+          "station_in_window": [
+            11,
+            11
+          ],
+          "task_trip_exact_token_pairs": [
+            0,
+            0
+          ]
+        },
+        "sample_count": 3
+      },
+      "T31": {
+        "candidate_count_ranges": {
+          "platform": [
+            0,
+            0
+          ],
+          "platform_in_window": [
+            0,
+            0
+          ],
+          "station": [
+            122,
+            123
+          ],
+          "station_in_window": [
+            8,
+            9
+          ],
+          "task_trip_exact_token_pairs": [
+            0,
+            0
+          ]
+        },
+        "sample_count": 3
+      }
+    },
+    "nominal_local_date": "20261226",
+    "nominal_local_time": "07:32:50"
+  },
+  "release_sha256": "98fe96556f0300da7861f6f242eb4c9699d240a5427b40608231044cb649eab5",
+  "removed_since_snapshot": [],
+  "snapshot_unique_codes": 91,
+  "static": {
+    "feed_info": [
+      {
+        "feed_contact_email": "sistemas@metrocali.gov.co",
+        "feed_end_date": "20270627",
+        "feed_lang": "es",
+        "feed_publisher_name": "Metro Cali S.A. - Sistema Integrado de Transporte Publico MIO",
+        "feed_publisher_url": "https://www.metrocali.gov.co",
+        "feed_start_date": "20261226",
+        "feed_version": "20261226"
+      }
+    ],
+    "route_rows": 94,
+    "stop_rows": 2107,
+    "trip_rows": 60248
+  },
+  "static_only_codes": [
+    "A01B",
+    "A73",
+    "MIOCABLE"
+  ]
+}

@@ -1,5 +1,7 @@
 # Real-time data of the MIO
 
+**27 December follow-up:** [published-release crosswalk and trip diagnostics](research/mio-realtime-crosswalk-2026-12-27.md). The route-name discrepancy below was measured against the older repository ZIP: the current release matches all 91 official catalog codes uniquely; all 40 printed historical unmatched examples now resolve. The full in-service set, measurement freshness, exact trip identity, stop sequence and redistribution permission remain unverified. Historical findings below refer to the 26 December probe.
+
 Status 26 December 2026: researched, not in use. Metrocali publishes no
 GTFS Realtime. The public web app *Buscarutas MIO Cali* has an open JSON API
 with bus positions and arrival predictions. A converter to GTFS-RT is possible,
@@ -50,7 +52,7 @@ The app (`buscarutas/dist/js/app.min.js?v=17`) calls relative paths under
 
 Probe: workflow *Probe MIO realtime sources (research)*
 (`.github/workflows/probe-mio-realtime.yml`, scripts `probe_mio_realtime.py`
-and `probe_mio_api.py`, start by hand).
+and `probe_mio_api.py`, start by hand; pass `--gtfs /path/to/published/gtfs.zip` for a local probe).
 
 | What | Result |
 |---|---|

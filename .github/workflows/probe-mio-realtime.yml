@@ -18,4 +18,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/probe_mio_realtime.py > /dev/null
-      - run: python scripts/probe_mio_api.py
+      - name: Download current published GTFS
+        run: curl --fail --location --retry 2 --output "$RUNNER_TEMP/mio-published.zip" https://github.com/ColombiaTransit/gtfs-cali/releases/download/latest/gtfs.zip
+      - run: python scripts/probe_mio_api.py --gtfs "$RUNNER_TEMP/mio-published.zip"
