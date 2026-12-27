@@ -1,0 +1,87 @@
+[
+  {
+    "name": "lineas",
+    "url": "https://servicios.siur.com.co/buscarutas/api/lineas_en_servicio.php",
+    "started_utc": "2026-12-27T09:25:10.707268+00:00",
+    "status": 200,
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "json_type": "list",
+    "records": 0,
+    "fields": [],
+    "end_utc": "2026-12-27T09:25:16.139461+00:00"
+  },
+  {
+    "name": "buses",
+    "url": "https://servicios.siur.com.co/buscarutas/api/buses_en_servicio.php",
+    "started_utc": "2026-12-27T09:25:10.711810+00:00",
+    "status": 200,
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "json_type": "list",
+    "records": 0,
+    "fields": [],
+    "end_utc": "2026-12-27T09:25:16.137291+00:00"
+  },
+  {
+    "name": "E21",
+    "url": "https://servicios.siur.com.co/buscarutas/api/buses.php?linea=E21",
+    "started_utc": "2026-12-27T09:25:16.137340+00:00",
+    "status": 200,
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "json_type": "list",
+    "records": 0,
+    "fields": [],
+    "end_utc": "2026-12-27T09:25:18.948580+00:00"
+  },
+  {
+    "name": "paradas_E21",
+    "url": "https://servicios.siur.com.co/buscarutas/api/paradas.php?linea=E21",
+    "started_utc": "2026-12-27T09:25:16.139760+00:00",
+    "status": 200,
+    "bytes": 3559,
+    "sha256": "f3fde4c6347d0483174a2a526cdae41f7bafdceaa15a1e6b5d15423cf0ee75d8",
+    "json_type": "list",
+    "records": 40,
+    "fields": [
+      "id",
+      "latitud",
+      "longitud",
+      "nombre"
+    ],
+    "end_utc": "2026-12-27T09:25:18.976308+00:00"
+  },
+  {
+    "name": "near",
+    "url": "https://servicios.siur.com.co/buscarutas/api/paradas_con_buses_proximos_a_llegar.php?latitud=3.4516&longitud=-76.5320&radio=500",
+    "started_utc": "2026-12-27T09:25:18.948836+00:00",
+    "status": 200,
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "json_type": "list",
+    "records": 0,
+    "fields": [],
+    "end_utc": "2026-12-27T09:25:22.809549+00:00"
+  },
+  {
+    "name": "release",
+    "url": "https://github.com/ColombiaTransit/gtfs-cali/releases/download/latest/gtfs.zip",
+    "started_utc": "2026-12-27T09:25:18.976394+00:00",
+    "status": 200,
+    "bytes": 8207070,
+    "sha256": "98fe96556f0300da7861f6f242eb4c9699d240a5427b40608231044cb649eab5",
+    "end_utc": "2026-12-27T09:25:27.600386+00:00"
+  },
+  {
+    "name": "listado_live",
+    "url": "https://metrocali.gov.co/newmioapp/mioapp/views/rutas/api/listadoRutas.php",
+    "started_utc": "2026-12-27T09:27:26.917230+00:00",
+    "status": 200,
+    "bytes": 34323,
+    "sha256": "d307101aef36f1063a4aff09968e8117747c7b053bf863d0cfe96f21b80eb1a8",
+    "json_type": "list",
+    "records": 116,
+    "end_utc": "2026-12-27T09:27:31.021877+00:00"
+  }
+]

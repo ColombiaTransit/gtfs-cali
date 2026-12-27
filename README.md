@@ -527,4 +527,4 @@ waiting on the Java-based canonical run.
 ## Real-time
 
 Metrocali publishes no GTFS Realtime. Research on the Buscarutas API (bus
-positions, arrivals): [docs/realtime.md](docs/realtime.md).
+positions, arrivals): [docs/realtime.md](docs/realtime.md). The [27 December follow-up](docs/research/mio-realtime-crosswalk-2026-12-27.md) checks route-code mapping against the published release and documents unresolved trip identity.

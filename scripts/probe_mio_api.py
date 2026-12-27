@@ -6,9 +6,10 @@ script calls each of them a few times, without credentials, prints the shape of
 the answers and compares the ids with our GTFS (data/gtfs.zip). It also polls
 the vehicle list a few times to see how often positions change.
 
-    python scripts/probe_mio_api.py
+    python scripts/probe_mio_api.py --gtfs /path/to/published/gtfs.zip
 """
 
+import argparse
 import csv
 import io
 import json
@@ -75,14 +76,17 @@ def first(d, *keys):
     return None
 
 
-def gtfs():
-    z = zipfile.ZipFile(Path(__file__).resolve().parent.parent / "data" / "gtfs.zip")
-    rd = lambda n: list(csv.DictReader(io.TextIOWrapper(z.open(n), "utf-8-sig")))
-    return {s["stop_id"] for s in rd("stops.txt")}, {r["route_short_name"] for r in rd("routes.txt")}
+def gtfs(path):
+    with zipfile.ZipFile(path) as z:
+        rd = lambda n: list(csv.DictReader(io.TextIOWrapper(z.open(n), "utf-8-sig")))
+        return {s["stop_id"] for s in rd("stops.txt")}, {r["route_short_name"] for r in rd("routes.txt")}
 
 
 def main():
-    stop_ids, route_names = gtfs()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--gtfs", type=Path, required=True, help="Current published GTFS ZIP (not the cached repository copy)")
+    args = parser.parse_args()
+    stop_ids, route_names = gtfs(args.gtfs)
     print(f"GTFS: {len(stop_ids)} stops, {len(route_names)} routes")
     get(BASE + "robots.txt")
 
